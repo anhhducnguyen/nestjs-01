@@ -1,4 +1,6 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import { Like } from 'src/like/entities/like.entity';
+import { New } from 'src/new/entities/new.entity';
+import { Entity, Column, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
 
 @Entity()
 export class User {
@@ -16,4 +18,10 @@ export class User {
 
   @Column({ default: true })
   isActive: boolean;
+
+  @OneToMany(() => New, (news) => news.users)
+  news: New[];
+
+  @OneToMany(() => Like, (like) => like.user)
+  likes: Like[];
 }

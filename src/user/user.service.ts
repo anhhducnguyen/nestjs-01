@@ -5,12 +5,16 @@ import { User } from './entities/user.entity'
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DeleteResult } from 'typeorm/browser';
+import { New } from '../new/entities/new.entity';
 
 @Injectable()
 export class UserService {
 
-  constructor(@InjectRepository(User) private userRepository: Repository<User>) { }
-
+  constructor(
+    @InjectRepository(User) private userRepository: Repository<User>, 
+    @InjectRepository(New) private newRepository: Repository<New>
+  ) {}
+  
   async create(createUserDto: CreateUserDto): Promise<User> {
     const existingUser: User | null = await this.userRepository.findOneBy({
       email: createUserDto.email
@@ -58,5 +62,18 @@ export class UserService {
 
   async countAll(): Promise<number> {
     return this.userRepository.count();
+  }
+
+  async findNewsByUserId(userId: number) {
+    const user: User | null = await this.userRepository.findOneBy({ id: userId });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const newsByUser : New [] = await this.newRepository.find({
+      where: { users: { id: userId } },
+      relations: ['users'],
+    })
+    return newsByUser;
   }
 }

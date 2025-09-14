@@ -4,11 +4,12 @@ import { UpdateNewDto } from './dto/update-new.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { New } from './entities/new.entity';
 import { Not, Repository } from 'typeorm';
-import { DeleteResult } from 'typeorm/browser';
+import { DeleteResult } from 'typeorm';
+import { User } from 'src/user/entities/user.entity';
 
 @Injectable()
 export class NewService {
-  constructor(@InjectRepository(New) private newRepository: Repository<New>) {}
+  constructor(@InjectRepository(New) private newRepository: Repository<New>) { }
   async create(createNewDto: CreateNewDto) {
     const newItem: New = this.newRepository.create(createNewDto);
     return this.newRepository.save(newItem);
@@ -23,12 +24,12 @@ export class NewService {
   }
 
   async findOne(id: number): Promise<New | null> {
-    const existingNew: New | null = await this.newRepository.findOneBy({id});
-    if (!existingNew) {
+    const newItem: New | null = await this.newRepository.findOneBy({ id });
+    if (!newItem) {
       throw new NotFoundException('New not found');
     }
-    const newItem: New | null = await this.newRepository.findOneBy({id});
     return newItem;
+
   }
 
   async update(id: number, updateNewDto: UpdateNewDto) {
@@ -46,4 +47,16 @@ export class NewService {
       throw new NotFoundException('New not found');
     }
   }
+
+  async getUsersByNewId(newId: number): Promise<User[]> {
+    const newItem: New | null = await this.newRepository.findOne({
+      where: { id: newId },
+      relations: ['users'], 
+    });
+    if (!newItem) {
+      throw new NotFoundException('New not found');
+    }
+    return newItem.users; 
+  }
 }
+

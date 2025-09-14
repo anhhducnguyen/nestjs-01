@@ -3,6 +3,8 @@ import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
+import { New } from '../new/entities/new.entity';
+
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('users')
@@ -84,5 +86,18 @@ export class UserController {
       message: 'Get all users count successfully',
       data: count
     }
+  }
+
+  @Get(':userId/news')
+  @ApiOperation({ summary: 'Lấy danh sách news của user', description: 'Trả về toàn bộ danh sách news của một user trong hệ thống' })
+  @ApiResponse({ status: 200, description: 'List of news by userId', type: [New] })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async findNewsByUserId(@Param('userId') userId: string) {
+    const newsByUser : New [] = await this.userService.findNewsByUserId(+userId);
+    return {
+      statusCode: 200,
+      message: 'Get news by userId successfully',
+      data: newsByUser
+    };
   }
 }
